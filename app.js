@@ -69,9 +69,11 @@ const libri=()=>Object.entries(S.libri).map(([id,b])=>({id,...b})).sort((a,b)=>(
 const letto=b=>b.stato=='Letto'||b.stato=='Rilettura';
 const data=d=>/^\d{4}-\d\d-\d\d/.test(d||'')?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):(d||'');
 const oggi=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const url=id=>window.LOCALE?LOCALE.url(id):'/_blob/'+id;
+const colore=(b,i)=>COLORI.includes(b.colore)?b.colore:COLORI[(b.n||i)%COLORI.length];
 const slug=s=>String(s).trim().toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'x';
 const stelle=n=>`<span class="st" role="img" aria-label="${+n||0} stelle su 5">${'★'.repeat(+n||0)}<s>${'★'.repeat(5-(+n||0))}</s></span>`;
-const cop=b=>`<div class="cop">${/^[\w-]+$/.test(b.cover||'')?`<img loading="lazy" src="/_blob/${b.cover}" alt="Copertina di ${e(b.titolo)}">`:`<i>${e(b.titolo||'Senza titolo')}</i>`}</div>`;
+const cop=b=>`<div class="cop">${/^[\w-]+$/.test(b.cover||'')?`<img loading="lazy" src="${e(url(b.cover))}" alt="Copertina di ${e(b.titolo)}">`:`<i>${e(b.titolo||'Senza titolo')}</i>`}</div>`;
 const testa=(t,sub='')=>`<header class="testa"><h1${t.length>25?' class="lungo"':''}>${e(t)}</h1></header><div class="foglio">${sub?`<p class="sotto">${sub}</p>`:''}`;
 const coda='</div><div class="coda"></div>';
 const barra=(h,t)=>`<div class="barra"><a href="#${h}">‹ ${t}</a><span id="stato" role="status">${stato}</span></div>`;
@@ -94,7 +96,7 @@ libreria(){
  ${L.length?`<label class="c"><span class="nas">Cerca</span><input id="cerca" type="search" placeholder="Cerca titolo, autore, saga…" value="${e(cerca)}"></label>
  <div class="scorri">${['Tutti',...STATI].map(s=>`<button type="button" class="chip" data-a="filtro" data-v="${s}" aria-pressed="${filtro==s}">${s} ${s=='Tutti'?L.length:L.filter(b=>b.stato==s).length}</button>`).join('')}</div>
  <div class="griglia" id="griglia">${F.map(b=>`<a class="libro" href="#libro-${b.id}">${cop(b)}<b>${e(b.titolo||'Senza titolo')}</b>${b.voti?.finale?stelle(b.voti.finale):`<small>${e(b.stato||'')}</small>`}</a>`).join('')||'</div><div>'+vuoto('Nessun libro qui.')}</div>`
- :vuoto('La libreria è ancora vuota.<br>Fotografa la prima copertina e comincia da lì.',bAgg)}`+coda},
+ :vuoto('La libreria è ancora vuota.<br>Fotografa la prima copertina e comincia da lì.',bAgg)}${window.LOCALE&&!LOCALE.installata?'<p class="sotto" style="margin-top:22px">Prima di inserire i libri aggiungi l’app alla schermata Home e aprila da lì: i libri restano dove li scrivi.</p>':''}`+coda},
 registro(){const L=libri().filter(b=>b.stato!='Da leggere');
  return testa('Registro delle letture')+(L.length?L.map(b=>riga(b,[uniti('n. '+(b.n||'?'),b.autore),uniti(b.formato),b.inizio||b.fine?`${data(b.inizio)||'…'} → ${data(b.fine)||'…'}`:''],stelle(b.voti?.finale))).join(''):vuoto('Qui compaiono i libri iniziati e finiti.',bAgg))+coda},
 catalogo(){const L=libri().reverse();
@@ -106,7 +108,8 @@ profilo(){const d='meta/profilo',g=doc(d)?.generi||[];
  <h3>Generi preferiti</h3><div class="chips">${GENERI.map(x=>`<button type="button" class="chip" data-a="genere" data-v="${x}" aria-pressed="${g.includes(x)}">${x}</button>`).join('')}</div>${campo(d,'altro','Altro')}
  ${campo(d,'amo','Tropes che amo',{righe:3})}${campo(d,'evito','Tropes che evito',{righe:3})}${campo(d,'rapporto','Il mio rapporto con la lettura',{righe:5})}
  <div class="az"><a class="b" style="font-style:normal;color:#fdeccf;text-decoration:none" href="#obiettivi">Obiettivi e TBR</a></div>
- ${scarica?`<h3>Copia di sicurezza</h3><p>Scarica tutto quello che hai scritto (le foto restano nell’app).</p><div class="az"><button class="b chiaro" type="button" data-a="csv">Catalogo per foglio di calcolo</button><button class="b chiaro" type="button" data-a="json">Archivio completo</button></div>`:''}`+coda},
+ <h3>Stampa</h3><p>Crea un PDF A4 con la grafica del diario.</p><button class="b pieno" type="button" data-a="stampa">Stampa l’archivio</button>
+ <h3>Copia di sicurezza</h3><p>${window.LOCALE?'I libri stanno solo su questo telefono: scarica una copia ogni tanto.':'Scarica tutto quello che hai scritto, o riprendi una copia.'}</p><div class="az">${scarica?'<button class="b chiaro" type="button" data-a="json">Scarica l’archivio completo</button><button class="b chiaro" type="button" data-a="csv">Catalogo per foglio di calcolo</button>':''}<label class="b chiaro" for="fimp">Importa una copia<input type="file" id="fimp" accept=".json,application/json"></label></div>`+coda},
 obiettivi(){const d='meta/obiettivi',o=doc(d)||{},y=String(new Date().getFullYear()),n=libri().filter(b=>letto(b)&&(b.fine||'').startsWith(y)).length,m=+o.libri||0;
  const sp=(k,t)=>`<label class="sp"><input type="checkbox" id="o-${k}" data-d="${d}" data-p="fatti.${k}" ${o.fatti?.[k]?'checked':''}><span>${t}</span></label>`;
  const T=libri().filter(b=>b.stato=='Da leggere').reverse();
@@ -121,7 +124,7 @@ saga(k){const g=saghe().find(x=>x.k==k);if(!g)return V.saghe();const d='saghe/'+
  ${g.b.map(b=>riga(b,[uniti(b.volume&&'vol. '+b.volume,'scheda n. '+(b.n||'?')),b.fine&&letto(b)?'letto il '+data(b.fine):e(b.stato)],stelle(b.voti?.finale))).join('')}
  ${campo(d,'ricordare','Dove eravamo rimasti? Cosa voglio ricordare prima del seguito?',{righe:4})}${campo(d,'giudizio','Il mio giudizio sulla saga',{righe:4})}`+coda},
 scaffale(){const L=libri().filter(letto).reverse(),N=SPINE.length,P=Math.max(1,Math.ceil(L.length/N));pagScaf=Math.min(pagScaf,P-1);const Q=L.slice(pagScaf*N,(pagScaf+1)*N);
- return `<h1 class="nas">La mia libreria</h1><div class="scaf"><img src="img/scaffale.jpg" alt="Libreria illustrata con dorsi da colorare e un gatto addormentato"><svg viewBox="0 0 1055 1491">${Q.map((b,i)=>`<a href="#libro-${b.id}" aria-label="${e(b.titolo)}"><title>${e(b.titolo)}</title><polygon points="${SPINE[i].map(p=>p.join()).join(' ')}" fill="${COLORI.includes(b.colore)?b.colore:COLORI[(b.n||i)%COLORI.length]}"/></a>`).join('')}</svg></div><div class="foglio">${barra('indice','Indice')}
+ return `<h1 class="nas">La mia libreria</h1><div class="scaf"><img src="img/scaffale.jpg" alt="Libreria illustrata con dorsi da colorare e un gatto addormentato"><svg viewBox="0 0 1055 1491">${Q.map((b,i)=>`<a href="#libro-${b.id}" aria-label="${e(b.titolo)}"><title>${e(b.titolo)}</title><polygon points="${SPINE[i].map(p=>p.join()).join(' ')}" fill="${colore(b,i)}"/></a>`).join('')}</svg></div><div class="foglio">${barra('indice','Indice')}
  <p>${L.length?`Ogni libro letto colora un dorso: ${Q.length} su ${N}. Tocca un dorso per aprire la scheda; il colore si cambia da lì.`:'Ogni libro letto colorerà un dorso. Per ora la libreria è tutta da riempire.'}</p>
  ${P>1?`<div class="az">${pagScaf?'<button class="b chiaro" type="button" data-a="scaf" data-v="-1">Libreria precedente</button>':''}${pagScaf<P-1?'<button class="b chiaro" type="button" data-a="scaf" data-v="1">Libreria successiva</button>':''}</div>`:''}</div>`},
 frasi(){const L=libri().flatMap(b=>(b.citazioni||[]).filter(c=>c.testo).map(c=>({b,c})));return testa('Frasi da ricordare')+barra('indice','Indice')+(L.map(({b,c})=>`<div class="riquadro"><p class="frase">«${e(c.testo)}»</p><a class="link" href="#libro-${b.id}">${uniti(c.voce,b.titolo,c.pagina&&'p. '+c.pagina)}</a></div>`).join('')||vuoto('Le frasi che salvi in ogni libro si raccolgono qui.'))+coda},
@@ -151,7 +154,7 @@ libro(id){
  ${(b.riletture||[]).map((r,i)=>`<div class="riquadro"><h3>Rilettura ${i+1}</h3>${campo(d,`riletture.${i}.data`,'Data',{tipo:'date'})}${stelline(d,`riletture.${i}.voto`,'Voto')}${campo(d,`riletture.${i}.note`,'Cosa ho notato stavolta',{righe:3})}${togli(d,'riletture',i)}</div>`).join('')}
  ${letto(b)?`<button class="link" type="button" data-a="piu" data-d="${d}" data-p="riletture">Aggiungi una rilettura</button>`:''}
  <h3>Colore del dorso in libreria</h3><div class="col">${COLORI.map(c=>`<button type="button" data-a="scegli" data-d="${d}" data-p="colore" data-v="${c}" aria-label="Colore ${c}" aria-pressed="${b.colore==c}"><i style="background:${c}"></i></button>`).join('')}</div>
- <button class="link" type="button" data-a="elimina" data-d="${d}">Elimina il libro</button>`;
+ <button class="b chiaro pieno" type="button" data-a="stampa" data-v="${id}" style="margin:22px 0 6px">Stampa questo libro</button><button class="link" type="button" data-a="elimina" data-d="${d}">Elimina il libro</button>`;
  else if(tab=='diario') h+=`<h2>Diario delle impressioni</h2><p>Le mie impressioni durante la lettura, per ricordare come si è evoluta la storia.</p>${claude}${TAPPE.map((t,i)=>`<div class="riquadro"><span class="targa">${t}</span><div class="due">${campo(d,`tappe.t${i+1}.data`,'Data',{tipo:'date'})}${campo(d,`tappe.t${i+1}.pagina`,'Pagina',{num:1})}</div>${campo(d,`tappe.t${i+1}.testo`,'<span class="nas">Impressioni</span>',{righe:4})}</div>`).join('')}`;
  else if(tab=='frasi') h+=`<h2>Frasi da ricordare</h2>${(b.citazioni||[]).map((c,i)=>`<div class="riquadro">${campo(d,`citazioni.${i}.testo`,'«',{righe:3})}<div class="due">${campo(d,`citazioni.${i}.pagina`,'Pagina',{num:1})}${campo(d,`citazioni.${i}.voce`,'Personaggio o voce')}</div>${togli(d,'citazioni',i)}</div>`).join('')}<button class="b pieno" type="button" data-a="piu" data-d="${d}" data-p="citazioni">Aggiungi una frase</button>`;
  else if(tab=='teorie') h+=`<h2>Teorie e sospetti</h2>${(b.teorie||[]).map((c,i)=>`<div class="riquadro"><div class="due">${campo(d,`teorie.${i}.data`,'Data',{tipo:'date'})}${campo(d,`teorie.${i}.pagina`,'Pagina o capitolo')}</div>${TEORIA.map(([k,t])=>campo(d,`teorie.${i}.${k}`,t,{righe:3})).join('')}${togli(d,'teorie',i)}</div>`).join('')}<button class="b pieno" type="button" data-a="piu" data-d="${d}" data-p="teorie">Aggiungi una teoria</button>`;
@@ -180,6 +183,7 @@ addEventListener('hashchange',()=>{salvaTutto();dlg.open&&dlg.close();disegna()}
 addEventListener('resize',()=>vista.querySelectorAll('textarea').forEach(cresci));
 
 /* ---------- gesti ---------- */
+vista.addEventListener('change',ev=>{if(ev.target.id=='fimp'){const f=ev.target.files[0];ev.target.value='';f&&importa(f)}});
 vista.addEventListener('input',ev=>{const t=ev.target;
  if(t.id=='cerca'){cerca=t.value;const p=t.selectionStart;disegna(true);const n=$('#cerca');n.focus();try{n.setSelectionRange(p,p)}catch{}return}
  if(!t.dataset.p) return; if(t.tagName=='TEXTAREA')cresci(t);
@@ -205,7 +209,7 @@ document.addEventListener('click',async ev=>{
  else if(a=='anno'){anno+=+v;R()} else if(a=='scaf'){pagScaf+=+v;R()}
  else if(a=='nota'){if(!tutto())return;const i=nuovoId();metti('note/'+i,'data',oggi());location.hash='nota-'+i}
  else if(a=='elimina') conferma(d); else if(a=='foto') apriFoto(location.hash.slice(7)); else if(a=='claude') apriClaude(location.hash.slice(7));
- else if(a=='chiudi') dlg.close(); else if(a=='csv'||a=='json') esporta(a)
+ else if(a=='chiudi') dlg.close(); else if(a=='csv'||a=='json') esporta(a); else if(a=='stampa') apriStampa(v)
 });
 let tt; function toast(m,annulla){const x=$('#toast');x.textContent=m;if(annulla){const b=document.createElement('button');b.className='link';b.style.cssText='color:#ffd98a;margin-left:14px;padding:0';b.textContent='Annulla';b.onclick=()=>{x.classList.remove('on');annulla()};x.append(b)}
  (dlg.open?dlg:document.body).append(x);x.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>x.classList.remove('on'),annulla?7000:4500)}
@@ -254,8 +258,8 @@ function apriClaude(id,subito){
  $('#rac').oninput=ev=>{bozza[id]=ev.target.value;cresci(ev.target)};cresci($('#rac'));
  $('#vai').onclick=()=>chiedi(id); if(subito) chiedi(id)}
 async function foto(id){ if(!limiti.images||!S.libri[id].cover) return null; if(ultimoBlob[id]) return ultimoBlob[id];
- try{const r=await fetch('/_blob/'+S.libri[id].cover);if(r.ok){const b=await r.blob();if(/^image\//.test(b.type))return b}}catch{}
- try{const im=new Image;im.src='/_blob/'+S.libri[id].cover;await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch{return null}}
+ try{const r=await fetch(url(S.libri[id].cover));if(r.ok){const b=await r.blob();if(/^image\//.test(b.type))return b}}catch{}
+ try{const im=new Image;im.src=url(S.libri[id].cover);await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch{return null}}
 async function chiedi(id){
  const b=S.libri[id], rac=(bozza[id]||'').trim(), img=await foto(id);
  if(!rac&&!img&&!b.titolo){toast('Scrivi almeno il titolo, o metti la foto della copertina.');return}
@@ -280,8 +284,45 @@ ${rac?`Le altre chiavi si riempiono solo con ciò che la lettrice racconta qui s
 /* ---------- copia ---------- */
 async function esporta(t){
  const c=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
- const f=t=='csv'?'\ufeff'+[['N.','Titolo','Autore','Saga','Volume','Genere','Pagine','Formato','Stato','Inizio','Fine','Voto finale'],...libri().reverse().map(b=>[b.n,b.titolo,b.autore,b.saga,b.volume,b.genere,b.pagine,b.formato,b.stato,b.inizio,b.fine,b.voti?.finale])].map(r=>r.map(c).join(',')).join('\r\n'):JSON.stringify(S,null,1);
+ const f=t=='csv'?'\ufeff'+[['N.','Titolo','Autore','Saga','Volume','Genere','Pagine','Formato','Stato','Inizio','Fine','Voto finale'],...libri().reverse().map(b=>[b.n,b.titolo,b.autore,b.saga,b.volume,b.genere,b.pagine,b.formato,b.stato,b.inizio,b.fine,b.voti?.finale])].map(r=>r.map(c).join(',')).join('\r\n'):JSON.stringify({archivio:1,...S,foto:await fotoTutte()});
  try{await scarica.save({filename:t=='csv'?'catalogo-letture.csv':'archivio-letture.json',data:new Blob([f],{type:t=='csv'?'text/csv':'application/json'})})}catch(x){if(x?.code!='declined'&&x?.code!='cancelled')toast('Il file non è stato scaricato.')}}
+
+async function fotoTutte(){const F={};let m=0;for(const b of libri()){if(!b.cover)continue;try{const r=await fetch(url(b.cover));if(!r.ok)throw 0;const x=await r.blob();if(!/^image\//.test(x.type))throw 0;F[b.cover]=await new Promise((ok,no)=>{const l=new FileReader;l.onload=()=>ok(l.result);l.onerror=no;l.readAsDataURL(x)})}catch{m++}}
+ if(m)toast(m==1?'Una foto non è entrata nella copia.':m+' foto non sono entrate nella copia.');return F}
+async function importa(file){
+ let J;try{J=JSON.parse(await file.text())}catch{} const ok=x=>x&&typeof x=='object'&&!Array.isArray(x);
+ if(!ok(J)||!ok(J.libri)&&!COL.some(c=>ok(J[c]))) return toast('Questo file non è una copia dell’archivio.');
+ if(!tutto()) return toast('Aspetta un momento, sto ancora aprendo l’archivio.');
+ const L=COL.flatMap(c=>Object.entries(ok(J[c])?J[c]:{}).filter(([i,v])=>/^[\w.~-]{1,80}$/.test(i)&&!/^\.+$|^__proto__$/.test(i)&&ok(v)).map(([i,v])=>[c,i,v])),n=L.filter(x=>x[0]=='libri').length,gia=L.filter(([c,i])=>S[c][i]).length;
+ if(!L.length) return toast('Nel file non c’è niente da importare.');
+ apri(`<h2>Importare questa copia?</h2><p>Contiene ${n} ${n==1?'libro':'libri'}.${gia?` ${gia} ${gia==1?'pagina già presente verrà sostituita':'pagine già presenti verranno sostituite'} con quelle del file.`:' Quello che hai già resta com’è.'}</p><div class="az"><button class="b" type="button" id="imp">Importa</button>${chiudi}</div>`);
+ $('#imp').onclick=async ev=>{const b=ev.target;b.disabled=true;b.textContent='Importo…';let persi=0;
+  try{salvaTutto();const max=()=>Math.max(0,...libri().map(x=>+x.n||0));let num=max();
+   for(const [c,i,v] of L){const o=clone(v);
+    if(c=='libri'){const u=J.foto?.[o.cover];if(o.cover&&typeof u=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(u)&&assets){try{const [h,k]=u.split(','),y=Uint8Array.from(atob(k),q=>q.charCodeAt(0));o.cover=(await assets.upload(new Blob([y],{type:h.slice(5,-7)}))).id}catch{persi++;o.cover=S.libri[i]?.cover||''}}else if(o.cover){o.cover=S.libri[i]?.cover||'';if(!o.cover)persi++}
+     if(!+o.n)o.n=++num}
+    await db.doc(c+'/'+i).set(o);S[c][i]=o}
+   dlg.close();disegna(true);toast('Copia importata.'+(persi?` ${persi} foto non erano nel file.`:''))
+  }catch{b.disabled=false;b.textContent='Riprova';toast('L’importazione si è interrotta. Premi Riprova: quello già inserito resta.')}}}
+
+/* ---------- stampa ---------- */
+const SEZ=[['copertina','Copertina',()=>1],['profilo','Profilo di lettrice',()=>S.meta.profilo],['obiettivi','Obiettivi e TBR',()=>S.meta.obiettivi||libri().some(b=>b.stato=='Da leggere')],['registro','Registro delle letture',()=>libri().some(b=>b.stato!='Da leggere')],['catalogo','Catalogo generale',()=>libri().length],['saghe','Saghe',()=>saghe().length],['scaffale','Libreria colorata',()=>libri().some(letto)],['classifiche','Classifiche e preferiti',()=>Object.keys(S.classifiche).length],['abbandonati','Libri abbandonati',()=>libri().some(b=>b.stato=='Abbandonato')],['riletture','Riletture',()=>libri().some(b=>b.riletture?.length)],['autori','Indice per autore',()=>libri().some(b=>b.autore)],['generi','Indice per genere',()=>libri().some(b=>b.genere)],['note','Note',()=>Object.keys(S.note).length],['schede','Le schede di tutti i libri',()=>0]];
+function apriStampa(id){
+ if(!tutto()) return toast('Aspetta un momento, sto ancora aprendo l’archivio.');
+ const vuote='<label class="sp"><input type="checkbox" id="s-vuote"><span>Stampa anche le pagine vuote, da compilare a mano</span></label>';
+ apri(id?`<h2>Stampa questo libro</h2><p>La scheda e le pagine del diario in cui hai scritto qualcosa.</p>${vuote}<div class="az"><button class="b" type="button" id="crea">Crea il PDF</button>${chiudi}</div>`
+ :`<h2>Stampa l’archivio</h2>${SEZ.map(([k,t,c])=>`<label class="sp"><input type="checkbox" id="s-${k}" ${c()?'checked':''}><span>${t}</span></label>`).join('')}<div class="riquadro">${vuote.replace('pagine vuote','pagine vuote delle schede')}</div><div class="az"><button class="b" type="button" id="crea">Crea il PDF</button>${chiudi}</div>`);
+ $('#crea').onclick=async ev=>{const b=ev.target,sez=SEZ.map(x=>x[0]).filter(k=>$('#s-'+k)?.checked);if(!id&&!sez.length)return toast('Scegli almeno una pagina.');
+  const v=$('#s-vuote').checked;b.disabled=true;b.textContent='Preparo le pagine…';
+  try{if(!window.creaPDF)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='stampa.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+   const r=await creaPDF({S,libri,letto,data,url,colore,saghe,SPINE,GENERI,FORMATI,STATI,VOTI,TAPPE,TEORIA,PAGINE},{sez,id,vuote:v});if(dlg.open&&b.isConnected)pdfPronto(r,id)}
+  catch(x){console.error(x);b.disabled=false;b.textContent='Riprova';toast('Il PDF non è riuscito. Riprova tra poco.')}}}
+function pdfPronto({blob,pagine},id){
+ const nome=(id?slug(S.libri[id]?.titolo||'scheda-libro'):'archivio-letture')+'.pdf',f=new File([blob],nome,{type:'application/pdf'}),cond=!!window.LOCALE&&!!navigator.canShare?.({files:[f]});
+ apri(`<h2>Il PDF è pronto</h2><p>${pagine} ${pagine==1?'pagina':'pagine'} in A4. ${cond?'Tocca il pulsante e scegli <b>Stampa</b> dall’elenco, oppure salvalo in File.':'Salvalo, aprilo e scegli Stampa. Su iPhone trovi Stampa nel menu Condividi.'}</p><div class="az">${cond?'<button class="b" type="button" id="cond">Stampa o condividi</button>':''}${scarica?`<button class="b ${cond?'chiaro':''}" type="button" id="salva">Salva il PDF</button>`:''}${chiudi}</div>`);
+ if(cond)$('#cond').onclick=()=>navigator.share({files:[f],title:'Archivio delle Letture'}).catch(x=>x.name!='AbortError'&&toast('Non riesco ad aprire la condivisione. Usa Salva il PDF.'));
+ if(scarica)$('#salva').onclick=async()=>{try{await scarica.save({filename:nome,data:blob})}catch(x){if(x?.code!='declined'&&x?.code!='cancelled')toast('Il PDF non è stato salvato.')}};
+ else if(!cond) toast('In questa visita non posso salvare file. Apri l’app con il tuo account.')}
 
 /* ---------- avvio ---------- */
 async function avvio(prec){

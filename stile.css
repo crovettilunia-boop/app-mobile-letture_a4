@@ -1,3 +1,7 @@
+@font-face{font-family:'Cormorant Garamond';src:url(font/cg.woff2) format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url(font/cgi.woff2) format('woff2');font-weight:300 700;font-style:italic;font-display:swap}
+@font-face{font-family:'EB Garamond';src:url(font/eb.woff2) format('woff2');font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:'EB Garamond';src:url(font/ebi.woff2) format('woff2');font-weight:400 800;font-style:italic;font-display:swap}
 :root{--bordo:#651526;--scuro:#2a070c;--ink:#33110f;--oro:#c08a2e;--riga:#a9713f;--carta:#fbe9cf;--carta2:#f6dcb6}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;scroll-padding-top:20px}

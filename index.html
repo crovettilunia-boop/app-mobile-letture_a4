@@ -1,10 +1,15 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Archivio delle Letture</title>
-<meta name="claude:search" content="Diario di lettura per telefono, versione app del book journal illustrato Archivio delle Letture. Si aggiungono i libri con la foto della copertina e si compilano scheda, voti, impressioni a tappe, frasi, teorie e recensione; Claude può aiutare a compilare. Pergamena, foglie bordeaux e fregi dorati. Reading tracker, book journal, libreria personale, TBR.">
+<meta name="claude:search" content="Diario di lettura per telefono, versione app del book journal illustrato Archivio delle Letture. Si aggiungono i libri con la foto della copertina e si compilano scheda, voti, impressioni a tappe, frasi, teorie e recensione; Claude può aiutare a compilare. Tutto si può stampare in PDF A4. Pergamena, foglie bordeaux e fregi dorati. Reading tracker, book journal, libreria personale, TBR.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2a070c">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone/192.png">
+<link rel="apple-touch-icon" href="icone/180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Letture">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="stile.css">
 </head><body>
 <div id="app"><main id="vista"><div class="hero"><img src="img/hero.jpg" alt="Archivio delle Letture, Book Journal"></div><div class="foglio"><p class="vuoto">Apro l’archivio…</p></div></main></div>
@@ -17,5 +22,6 @@
 </nav>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
+<script src="locale.js"></script>
 <script src="app.js"></script>
 </body></html>
