@@ -74,3 +74,5 @@ input[type=range]{width:100%;accent-color:var(--bordo);min-height:44px}
 h1.lungo{white-space:normal;font-size:4.7cqw;max-width:56cqw;margin-top:-3cqw;max-height:10.4cqw;overflow:hidden;text-wrap:balance}
 .testa{-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}.coda{-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}
 input[type=range]:focus{box-shadow:none;background:none!important}
+.hero.corta img{height:min(104cqw,50vh);height:min(104cqw,50dvh);object-fit:cover;object-position:top}
+.hero.corta+.foglio .vuoto{padding:10px 0 0}

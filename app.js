@@ -89,7 +89,7 @@ const V={
 libreria(){
  const L=libri(), n=S.meta.profilo?.nome, q=cerca.toLowerCase();
  const F=L.filter(b=>(filtro=='Tutti'||b.stato==filtro)&&(!q||[b.titolo,b.autore,b.saga,b.genere].join(' ').toLowerCase().includes(q)));
- return `<div class="hero"><img src="img/hero.jpg" alt="Archivio delle Letture, Book Journal"></div><div class="foglio">
+ return `<div class="hero${L.length?'':' corta'}"><img src="img/hero.jpg" alt="Archivio delle Letture, Book Journal"></div><div class="foglio">
  <h1 class="nas">Archivio delle Letture</h1>${n?`<h2 style="text-align:center;margin-top:16px">L’archivio di ${e(n)}</h2>`:''}
  ${L.length?`<label class="c"><span class="nas">Cerca</span><input id="cerca" type="search" placeholder="Cerca titolo, autore, saga…" value="${e(cerca)}"></label>
  <div class="scorri">${['Tutti',...STATI].map(s=>`<button type="button" class="chip" data-a="filtro" data-v="${s}" aria-pressed="${filtro==s}">${s} ${s=='Tutti'?L.length:L.filter(b=>b.stato==s).length}</button>`).join('')}</div>
